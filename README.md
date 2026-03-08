@@ -1,70 +1,81 @@
-# Getting Started with Create React App
+This code was made for assignment 2 of smart systems. It is a continuation of the previous assignment which is a presence detecter for a door. 
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The things we will include on our dashboard are
+1. an alert system(just a dot) to alert when presence is detected
+2. an alert system to alert if the current conditions is not good
+3. a graph to show a timeline of 
+    i. people passing
+    ii. people passing when it is safe and not safe
+    iii. how long people pass when it is safe and not safe
 
-## Available Scripts
+## Getting started ⚙️
 
-In the project directory, you can run:
+This project is a standard Create React App. After cloning or opening the workspace, install dependencies and start the development server:
 
-### `npm start`
+```bash
+npm install
+# install chart library used by the dashboard
+npm install recharts
+npm start
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The dashboard component lives in `src/pages/Dash.js` and uses a handful of small components under `src/components/`.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Extending the dashboard 📈
 
-### `npm test`
+The current implementation now pulls every 5 seconds from `/stats` and displays
+information on a single, non‑scrollable page:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Door presence** – a simple dot shown inline in the header.
+- **Temperature reading** – the most recent value displayed in a card.
+- **Humidity reading** – likewise, most recent value in a card.
 
-### `npm run build`
+Cards are styled with modern UI rules and the layout is built with CSS grid in
+`dash.css`.  The default appearance now uses a navy‑blue colour scheme with
+light text and bright accent colours.  A gradient background and polished card
+shadows give the page a more dynamic, less “normal Spongebob” look.  All
+components are React hooks‑based and live under `src/pages` and
+`src/components`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Two larger time‑series charts (temperature and humidity) appear under the
+status cards.  They plot actual time labels and keep up to one hour of data;
+older samples are automatically dropped.  These graphs are rendered with
+`src/components/TimeChart.js`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- To adapt the fetch interval or endpoint, modify the `fetchStats` function in
+  `src/pages/Dash.js`.
+- You can add more cards or replace the sparklines with larger charts if the page
+  remains within the viewport height.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The page is intentionally kept single‑screen; no scrollbar should appear on a typical
+desktop viewport.  Additional items would need to be displayed in modals or via a
+vertical accordion to maintain the non‑scrolling requirement.
 
-### `npm run eject`
+### Running the Python API server 🐍
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+A simple Flask service is provided in `server.py`.  It listens on port **5000** and exposes three endpoints:
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Endpoint | Method | Payload | Description |
+|----------|--------|---------|-------------|
+| `/presence` | POST | `{ "present": "yes" }` | log a presence event (only "yes" is accepted) |
+| `/reading` | POST | `{ "temperature": 24, "humidity": 50 }` | record a sensor reading if presence was reported recently |
+| `/stats` | GET | — | return processed data (alerts + timeline) for the frontend |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+The `/stats` response now also includes `currentTemp` and `currentHumidity` (latest
+values seen) so that a simple display can show the most recent readings without
+parsing `rawReadings`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+To start the server you need Flask (and flask‑cors):
 
-## Learn More
+```bash
+pip install flask flask-cors
+python server.py
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+The React frontend can then `fetch('http://localhost:5000/stats')` to obtain the
+data structure used in `Dash.js`.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+You can post sensor data from your hardware or another script; the server keeps everything
+in memory for the lifetime of the process, and the `make_timeline_data` helper groups
+readings into ten‑minute slots and calculates safe/unsafe counts based on simple
+thresholds.

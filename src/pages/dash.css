@@ -1,0 +1,124 @@
+/* styles for the dashboard page */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #001f3f 0%, #002b5c 100%);
+  color: #f0f0f0;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+  background: linear-gradient(90deg, #002b5c, #001f3f);
+  padding: 10px 0;
+  border-radius: 8px;
+}
+
+.header h1 {
+  color: #ffffff;
+  letter-spacing: 1px;
+  display: inline-block;
+}
+
+.header {
+  position: relative;
+}
+
+.status-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  flex: 0 0 auto;
+}
+
+.presence-inline {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+}
+
+.card {
+  background: #0f2f5f; /* lighter navy for cards */
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #f0f0f0;
+}
+
+.card h2 {
+  margin: 0 0 10px 0;
+  font-size: 1.2rem;
+  color: #ffdc00;
+}
+
+.alerts {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.alert-dot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #f0f0f0;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* small charts inside cards remain present but subdued */
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.time-graphs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  flex: 1 1 auto;
+  margin-top: 20px;
+}
+
+.chart-card {
+  background: #123456; /* a bit darker for charts */
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+.temperature {
+  font-size: 48px;
+  font-weight: bold;
+  color: #ffdc00; /* bright yellow accent */
+}
+
+.humidity {
+  font-size: 48px;
+  font-weight: bold;
+  color: #00ffff; /* cyan accent */
+}
